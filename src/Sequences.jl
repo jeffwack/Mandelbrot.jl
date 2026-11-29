@@ -4,7 +4,11 @@ This file defines 'sequences' which represent infinite, eventually periodic inde
 
 
 """
-In Mandelbrot.jl we define a Sequence as an eventually periodic list of elements indexed by the natural numbers from 1 to infinity. 
+    Sequence{T}(items::Vector{T}, preperiod::Int)
+
+An eventually periodic, one-sided sequence of elements indexed from 1 to infinity. 
+
+items[1:preperiod] appears once at the beginning of the sequence, then items[preperiod+1:end] repeats forever.
 """
 struct Sequence{T}
     items::Vector{T}
@@ -95,7 +99,9 @@ function Base.show(io::IO, S::Sequence{T}) where {T}
 end
 
 """
-shift acts on sequences by discarding the first element and relabelling appropriately. 
+    shift(s::Sequence)
+
+Create a new sequence by discarding the first element of s.
 """
 function shift(seq::Sequence{T}) where {T}
     if seq.preperiod == 0
@@ -120,7 +126,9 @@ function shiftby(seq::Sequence, n::Int)
 end
 
 """
-Prepend is the 'inverse' of shift, you must supply the new item which will be prepended to the sequence.
+    prepend(s::Sequence, x)
+
+Create a new sequence with x as the first element, followed by s.
 """
 function prepend(K::Sequence{T}, thing) where {T}
     item = thing isa T ? thing : T(thing)
