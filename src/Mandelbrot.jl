@@ -9,10 +9,7 @@ export AngledInternalAddress,
     parameter,
     orbit,
     characteristicset,
-    characteristicorbits,
-    ischaracteristic,
-    criticalanglesof,
-    allanglesof
+    criticalanglesof
 
 using IterTools,
     Primes

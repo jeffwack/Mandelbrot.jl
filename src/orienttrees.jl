@@ -32,9 +32,11 @@ function dynamiccomponents(htree)
     return Set([grandorbit(htree, x) for x in keys(htree)])
 end
 
-#Then there are a unique point z ∈ {zk}n k=1 and two different components of T \ {z}
-#such that the critical value is contained in one component and 0 and all other points
-#zk not= z are in the other one
+"""
+Then there are a unique point z ∈ {zk}n k=1 and two different components of T ∖ {z}
+such that the critical value is contained in one component and 0 and all other points
+zk not equal to z are in the other one
+"""
 function ischaracteristic(htree, periodicpoint)
 
     glarms = globalarms(htree.adj, periodicpoint)
@@ -69,6 +71,9 @@ end
 #This checks too many points with ischaracteristic.
 #The orbits of the tree should be divided up first,
 #then one characteristic point is found for each orbit
+"""
+returns the set of characteristic points of a Hubbard tree
+"""
 function characteristicset(H)
     nodes = collect(keys(H.adj))
     periodicnodes = filter(x -> x.preperiod == 0, nodes)
@@ -312,6 +317,9 @@ function anglesofbranch(OH, node)
     return thetas
 end
 
+"""
+returns the binary expansion of the two external angles of the critical value of an OrientedHubbardTree
+"""
 function criticalanglesof(OH::OrientedHubbardTree)
     OZ = OH.onezero
     H = OH.adj

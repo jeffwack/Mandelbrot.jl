@@ -2,6 +2,10 @@
 This file defines 'sequences' which represent infinite, eventually periodic indexed collections of items.
 =#
 
+
+"""
+In Mandelbrot.jl we define a Sequence as an eventually periodic list of elements indexed by the natural numbers from 1 to infinity. 
+"""
 struct Sequence{T}
     items::Vector{T}
     preperiod::Int
@@ -76,19 +80,23 @@ function Base.hash(S::Sequence, h::UInt)
     return hash(h, hash(:Sequence, k))
 end
 
+separator(::Type) = " "
+
 #The vertical bars play the role of the overbar indicating the periodic part of a decimal expansion
 #Printing an overbar is possible but looked ugly, so I opted for these vertical bars instead.
 #They are intended to evoke musical repeat symbols.
-function Base.show(io::IO, K::Sequence)
-    str = [string(item) for item in K.items]
-    L = K.preperiod
-    if L == 0
-        return print(io, "|", str..., "|")
-    else
-        return print(io, join(str[1:L], " "), "|", join(str[(L + 1):end], " "), "|")
-    end
+function Base.show(io::IO, S::Sequence{T}) where {T}
+    l = S.preperiod
+    sep = separator(T)
+    join(io, S.items[1:l], sep)
+    print(io, "|")
+    join(io, S.items[(l + 1):end], sep)
+    return print(io, "|")
 end
 
+"""
+shift acts on sequences by discarding the first element and relabelling appropriately. 
+"""
 function shift(seq::Sequence{T}) where {T}
     if seq.preperiod == 0
         #then seq is periodic
@@ -111,7 +119,9 @@ function shiftby(seq::Sequence, n::Int)
     end
 end
 
-#This is the 'inverse' of shift, you must supply the new item which will be prepended to the sequence
+"""
+Prepend is the 'inverse' of shift, you must supply the new item which will be prepended to the sequence.
+"""
 function prepend(K::Sequence{T}, thing) where {T}
     item = thing isa T ? thing : T(thing)
     return Sequence{T}(pushfirst!(copy(K.items), item), K.preperiod + 1)

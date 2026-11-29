@@ -24,6 +24,8 @@ function Base.show(io::IO, k::KneadingSymbol{N}) where {N}
     return print(io, KNEADING_ALPHABETS[N][k.value])
 end
 
+separator(::Type{<:KneadingSymbol}) = ""
+
 # Convert 2->3 (embed: A,B stay as A,B)
 function KneadingSymbol{3}(k::KneadingSymbol{2})
     return KneadingSymbol{3}(k.value)
@@ -55,8 +57,7 @@ function Sequence{KneadingSymbol{3}}(seq::Sequence{KneadingSymbol{2}})
 end
 
 """
-A kneading sequence is a combinatorial description of the orbit of an angle under doubling. For an angle theta,
-the kneading sequence of theta is defined as the theta itinerary of theta.
+A kneading sequence is a combinatorial description of the orbit of an angle under doubling. The kneading sequence of an angle theta is defined as the theta itinerary of theta.
 """
 const KneadingSequence = Sequence{<:KneadingSymbol}
 
@@ -66,6 +67,9 @@ function KneadingSequence(angle)
 end
 
 # I don't like how this 'bakes in' *2
+"""
+The orbit of an angle under doubling is the Sequence of angles obtained by iteratively applying the map x -> 2*x (mod 1)
+"""
 function orbit(angle::T) where {T}
     items = T[]
 
@@ -147,6 +151,8 @@ Base.string(d::Digit) = Base.string(d.value) #defined because the show method fo
 Base.show(io::IO, d::Digit{N}) where {N} = print(io, d.value)
 Base.Int(d::Digit) = d.value
 
+separator(::Type{<:Digit}) = ""
+
 function Base.isless(a::Digit{M}, b::Digit{N}) where {M, N}
     if M == N
         return Base.isless(Int(a), Int(b))
@@ -222,30 +228,4 @@ function thetaitinerary(theta::BinaryExpansion, orb::Sequence)
 
     return Sequence{KneadingSymbol{4}}(itinerary, orb.preperiod)
 
-end
-
-#The vertical bars play the role of the overbar indicating the periodic part of a decimal expansion
-#Printing an overbar is possible but looked ugly, so I opted for these vertical bars instead.
-#They are intended to evoke musical repeat symbols.
-function Base.show(io::IO, K::KneadingSequence)
-    str = [string(item) for item in K.items]
-    L = K.preperiod
-    if L == 0
-        return print(io, "|", str..., "|")
-    else
-        return print(io, str[1:L]..., "|", str[(L + 1):end]..., "|")
-    end
-end
-
-#The vertical bars play the role of the overbar indicating the periodic part of a decimal expansion
-#Printing an overbar is possible but looked ugly, so I opted for these vertical bars instead.
-#They are intended to evoke musical repeat symbols.
-function Base.show(io::IO, K::BinaryExpansion)
-    str = [string(item) for item in K.items]
-    L = K.preperiod
-    if L == 0
-        return print(io, "|", str..., "|")
-    else
-        return print(io, str[1:L]..., "|", str[(L + 1):end]..., "|")
-    end
 end

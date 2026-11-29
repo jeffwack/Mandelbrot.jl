@@ -7,6 +7,9 @@ struct EmbeddedHubbardTree
     edges::Dict{Set{Sequence{KneadingSymbol{3}}}, Tuple{Sequence{KneadingSymbol{3}}, Vector{ComplexF64}}}
 end
 
+"""
+The Hubbard tree embedded in the dynamical plane as a subset of a filled Julia set.  
+"""
 function EmbeddedHubbardTree(OHT::OrientedHubbardTree; refinements = 5)
 
     anglelist = allanglesof(OHT)
