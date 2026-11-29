@@ -84,20 +84,6 @@ function orbit(angle::T) where {T}
 
 end
 
-#what is this for?
-function orbit(a::Vector{Rational{Int}})
-    items = Vector{Rational}[]
-    while isempty(findall(x -> x == a, items))
-        push!(items, a)
-        a = [(angle * 2) % 1 // 1 for angle in a]
-    end
-
-    preperiod = findall(x -> x == a, items)[1] - 1
-
-    return Sequence{Vector{Rational}}(items, preperiod)
-
-end
-
 function orbit(seq::Sequence)
     items = Sequence[]
 
