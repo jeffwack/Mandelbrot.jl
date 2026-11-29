@@ -1,20 +1,43 @@
 ## Function Documentation
 
+### Sequences
+
 ```@docs
-KneadingSequence
+Sequence
+shift
+prepend
+orbit
 ```
+
+### Angles and kneading sequences
+
 ```@docs
 BinaryExpansion
+KneadingSequence
 ```
-```@docs
-OrientedHubbardTree
-```
+
+### Internal addresses
+
 ```@docs
 InternalAddress
+AngledInternalAddress
 ```
+
+### Hubbard trees
+
 ```@docs
 HubbardTree
+leafvertices
+edgevertices
+branchvertices
+OrientedHubbardTree
+characteristicset
+criticalanglesof
+EmbeddedHubbardTree
 ```
+
+### Spider algorithm
+
 ```@docs
-AngledInternalAddress
+parameter
 ```
