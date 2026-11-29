@@ -3,36 +3,40 @@
 abstract type AbstractHubbardTree <: Graph end
 
 function criticalpoint(H)
-    return first(filter(x->x[1]==KneadingSymbol{3}("*"),vertices(H)))
-end
-
-struct HubbardTree <: AbstractHubbardTree
-    adj::Dict{Sequence{KneadingSymbol{3}},Set{Sequence{KneadingSymbol{3}}}}
-    criticalpoint::Sequence{KneadingSymbol{3}}
+    return first(filter(x -> x[1] == KneadingSymbol{3}("*"), vertices(H)))
 end
 
 """
     HubbardTree(K::KneadingSequence)
+    HubbardTree(IA::InternalAddress)
 
-Creates a topological Hubbard tree from the given kneading sequence using the 
-triod algorithm described in [Bruin_Kaffl_Schleicher_2009](@cite).
+Construct the Hubbard tree (TreesBook, Definition 3.2) of a periodic
+kneading sequence using the triod algorithm described in 
+[Bruin_Kaffl_Schleicher_2009](@cite).
+
+See also [`OrientedHubbardTree`](@ref).
 """
+struct HubbardTree <: AbstractHubbardTree
+    adj::Dict{Sequence{KneadingSymbol{3}}, Set{Sequence{KneadingSymbol{3}}}}
+    criticalpoint::Sequence{KneadingSymbol{3}}
+end
+
 function HubbardTree(K::KneadingSequence)
     K = Sequence{KneadingSymbol{3}}(K)
-    starK = prepend(K,KneadingSymbol{3}("*"))
+    starK = prepend(K, KneadingSymbol{3}("*"))
     #We begin with the critical orbit
     markedpoints = copy(orbit(starK).items)
-    
-    H = Dict([Pair(starK,Set([K])),Pair(K,Set([starK]))])
+
+    H = Dict([Pair(starK, Set([K])), Pair(K, Set([starK]))])
     #println(H)
     for point in markedpoints[3:end]
-        if !(point in keys(H)) 
+        if !(point in keys(H))
             #println("adding $point")
-            H = addsequence(H,K,(starK,deepcopy(H[starK])),point)
+            H = addsequence(H, K, (starK, deepcopy(H[starK])), point)
             #println("result is $H")
         end
     end
-    return HubbardTree(H,starK)
+    return HubbardTree(H, starK)
 end
 
 function HubbardTree(intadd::InternalAddress)
@@ -42,55 +46,55 @@ end
 
 #"""uses the triod map repeatedly to insert a new sequence into a Hubbard tree in the correct position
 #Question: """
-function addsequence(Htree,Kseq,(A,Bset),newpoint)
+function addsequence(Htree, Kseq, (A, Bset), newpoint)
     if newpoint in collect(keys(Htree))
         print("warning: point already in tree")
         return Htree
     end
     B = pop!(Bset)
-    
+
     #println("running triod($A,$B,$newpoint)")
-    (result,point) = iteratetriod(Kseq,(A,B,newpoint))
+    (result, point) = iteratetriod(Kseq, (A, B, newpoint))
     #println("$result, $point")
     if result == "branched"
-        return addto(addbetween(Htree,A,B,point),point,newpoint)
+        return addto(addbetween(Htree, A, B, point), point, newpoint)
     elseif result == "flat" && point == newpoint
-        return addbetween(Htree,A,B,newpoint)
-    else #then result is flat and the middle is A or B 
-        if length(collect(Htree[point]))==1 #then point is a leaf
+        return addbetween(Htree, A, B, newpoint)
+    else #then result is flat and the middle is A or B
+        if length(collect(Htree[point])) == 1 #then point is a leaf
             #println("LEAF")
-            return addto(Htree,point,newpoint)
+            return addto(Htree, point, newpoint)
         elseif point == B #if B is middle then B points down the right path
-            forwardneighbors = delete!(deepcopy(Htree[B]),A)
+            forwardneighbors = delete!(deepcopy(Htree[B]), A)
             #println("STEP")
-            return addsequence(Htree,Kseq,(B,forwardneighbors),newpoint)
+            return addsequence(Htree, Kseq, (B, forwardneighbors), newpoint)
         elseif isempty(Bset)
             #println("ATTATCH")
-            return addto(Htree,point,newpoint)
+            return addto(Htree, point, newpoint)
         else #then we need to try a new path
             #println("ROTATE")
-            return addsequence(Htree,Kseq,(A,Bset),newpoint)
+            return addsequence(Htree, Kseq, (A, Bset), newpoint)
         end
-    end   
+    end
 end
 
-function extend(H::HubbardTree,new::Sequence)
+function extend(H::HubbardTree, new::Sequence)
     Z = criticalpoint(H)
     K = shift(Z)
-    return HubbardTree(addsequence(H.adj,K,(Z,deepcopy(H.adj[Z])),new),Z)
+    return HubbardTree(addsequence(H.adj, K, (Z, deepcopy(H.adj[Z])), new), Z)
 end
 
-function iteratetriod(K::Sequence,triod::Tuple{Sequence,Sequence,Sequence})
-    triodList = Tuple{Sequence,Sequence,Sequence}[]
+function iteratetriod(K::Sequence, triod::Tuple{Sequence, Sequence, Sequence})
+    triodList = Tuple{Sequence, Sequence, Sequence}[]
     chopList = []
 
-    while isempty(findall(x->x==triod,triodList))
-        push!(triodList,triod)
+    while isempty(findall(x -> x == triod, triodList))
+        push!(triodList, triod)
 
         if triod[1].items[1] == triod[2].items[1] && triod[1].items[1] == triod[3].items[1]
-            triod = (shift(triod[1]),shift(triod[2]),shift(triod[3]))
+            triod = (shift(triod[1]), shift(triod[2]), shift(triod[3]))
 
-        elseif Set([triod[1].items[1],triod[2].items[1],triod[3].items[1]]) == Set([KneadingSymbol{3}("A"),KneadingSymbol{3}("B"),KneadingSymbol{3}("*")]) 
+        elseif Set([triod[1].items[1], triod[2].items[1], triod[3].items[1]]) == Set([KneadingSymbol{3}("A"), KneadingSymbol{3}("B"), KneadingSymbol{3}("*")])
             if triod[1].items[1] == KneadingSymbol{3}("*")
                 middle = triodList[1][1]
             elseif triod[2].items[1] == KneadingSymbol{3}("*")
@@ -98,29 +102,29 @@ function iteratetriod(K::Sequence,triod::Tuple{Sequence,Sequence,Sequence})
             elseif triod[3].items[1] == KneadingSymbol{3}("*")
                 middle = triodList[1][3]
             end
-            
-            return "flat",middle
 
-        elseif triod[1].items[1] == triod[2].items[1] 
-            triod = (shift(triod[1]),shift(triod[2]),K)
-            push!(chopList,3)
+            return "flat", middle
+
+        elseif triod[1].items[1] == triod[2].items[1]
+            triod = (shift(triod[1]), shift(triod[2]), K)
+            push!(chopList, 3)
 
         elseif triod[1].items[1] == triod[3].items[1]
-            triod = (shift(triod[1]),K,shift(triod[3]))
-            push!(chopList,2)
+            triod = (shift(triod[1]), K, shift(triod[3]))
+            push!(chopList, 2)
 
         elseif triod[2].items[1] == triod[3].items[1]
-            triod = (K,shift(triod[2]),shift(triod[3]))
-            push!(chopList,1)
+            triod = (K, shift(triod[2]), shift(triod[3]))
+            push!(chopList, 1)
 
         end
 
     end
 
-    preperiod = findall(x->x==triod,triodList)[1] - 1
+    preperiod = findall(x -> x == triod, triodList)[1] - 1
 
-    if (1 in chopList) && (2 in chopList) && (3 in chopList) 
-        return "branched",majorityvote(Sequence{Tuple{Sequence,Sequence,Sequence}}(triodList,preperiod))
+    if (1 in chopList) && (2 in chopList) && (3 in chopList)
+        return "branched", majorityvote(Sequence{Tuple{Sequence, Sequence, Sequence}}(triodList, preperiod))
     elseif !(1 in chopList)
         return "flat", triodList[1][1]
     elseif !(2 in chopList)
@@ -130,8 +134,8 @@ function iteratetriod(K::Sequence,triod::Tuple{Sequence,Sequence,Sequence})
     end
 end
 
-function majorityvote(arms::Tuple{Sequence,Sequence,Sequence})
-    if arms[1].items[1] == arms[2].items[1] 
+function majorityvote(arms::Tuple{Sequence, Sequence, Sequence})
+    if arms[1].items[1] == arms[2].items[1]
         return arms[1].items[1]
     elseif arms[1].items[1] == arms[3].items[1]
         return arms[1].items[1]
@@ -140,17 +144,17 @@ function majorityvote(arms::Tuple{Sequence,Sequence,Sequence})
     end
 end
 
-function majorityvote(S::Sequence) 
+function majorityvote(S::Sequence)
     newitems = KneadingSymbol{3}[]
     for triod in S.items
-        push!(newitems,majorityvote(triod))
+        push!(newitems, majorityvote(triod))
     end
-    return Sequence{KneadingSymbol{3}}(newitems,S.preperiod) 
+    return Sequence{KneadingSymbol{3}}(newitems, S.preperiod)
 end
 
 #This function is a wrapper for findall which throws an error if there is not exactly one element satisfying f
-function findone(f,A)
-    list = findall(f,A)
+function findone(f, A)
+    list = findall(f, A)
     if length(list) == 0
         error("none found!")
     elseif length(list) > 1
@@ -161,10 +165,10 @@ function findone(f,A)
 end
 
 #is this for some reason better than a graph search?
-function isbetween(htree,a,b,c) 
+function isbetween(htree, a, b, c)
     zero = criticalpoint(htree)
     K = shift(zero)
-    (type,vertex) = iteratetriod(K,(a,b,c))
+    (type, vertex) = iteratetriod(K, (a, b, c))
     if type == "flat" && vertex == a
         return true
     else
@@ -176,31 +180,31 @@ function nodepath(graph, start, finish)
     path = [start]
     node = start
     while node != finish
-        node = first(filter(x->isbetween(graph,x,finish,node),graph[node]))
-        push!(path,node)  
+        node = first(filter(x -> isbetween(graph, x, finish, node), graph[node]))
+        push!(path, node)
     end
     return path
 end
 
 function Base.getindex(H::HubbardTree, str::String)
     list = []
-    for (K,neighbors) in pairs(H.adj)
-        if agrees(K,str)
+    for (K, neighbors) in pairs(H.adj)
+        if agrees(K, str)
             newneighbors = []
-                for N in neighbors
-                    if agrees(N,str)
-                        push!(newneighbors,N)
-                    end
+            for N in neighbors
+                if agrees(N, str)
+                    push!(newneighbors, N)
                 end
-            push!(list,Pair(K,newneighbors))
+            end
+            push!(list, Pair(K, newneighbors))
         end
     end
     return Dict(list)
 end
 
-function agrees(K::Sequence,str::String)
-    for (ii,item) in enumerate(str)
-        if item !== K[ii] 
+function agrees(K::Sequence, str::String)
+    for (ii, item) in enumerate(str)
+        if item !== K[ii]
             return false
         end
     end

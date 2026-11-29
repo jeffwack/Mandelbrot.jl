@@ -1,6 +1,28 @@
-"""An internal address is an increasing sequence of integers which describes a kneading sequence"""
+"""
+    InternalAddress(θ::Rational)
+    InternalAddress(K::KneadingSequence)
+    InternalAddress(addr::Vector{Int})
+
+An internal address is a strictly increasing sequence of integers which describes 
+a kneading sequence (TreesBook, Definition 2.2).
+
+Only finite addresses are supported, corresponding to periodic angles and kneading sequences.
+
+See also [`AngledInternalAddress`](@ref).
+"""
 struct InternalAddress
     addr::Vector{Int}
+end
+
+function Base.show(io::IO, IA::InternalAddress)
+    address = ""
+    for ii in eachindex(IA.addr)
+        address *= repr(IA.addr[ii])
+        if ii < lastindex(IA.addr) #this will return true if num is not the last element because addr has no repeats
+            address *= "——>"
+        end
+    end
+    return print(io, "Internal Address" * "\n" * address)
 end
 
 function InternalAddress(n::Rational)
@@ -104,7 +126,21 @@ function admissible(intadd::InternalAddress)
     return admissible(KneadingSequence(intadd))
 end
 
-"""An internal address with aditional information in the form of angles which specify a cyclic ordering of kneading sequences"""
+"""
+    AngledInternalAddress(θ::Rational)
+
+An internal address with angles to specify a unique hyperbolic component 
+within its combinatorial equivalence class (TreesBook, Definition 11.9).
+
+# Examples
+```jldoctest
+julia> AngledInternalAddress(4//15)
+Angled Internal Address
+1———1//3——>3———1//2——>4
+```
+
+See also [`InternalAddress`](@ref), [`OrientedHubbardTree`](@ref).
+"""
 struct AngledInternalAddress
     addr::Vector{Int}
     angles::Vector{Rational}

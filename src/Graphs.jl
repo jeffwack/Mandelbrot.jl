@@ -101,21 +101,33 @@ function neighbortowards(graph, base, target)
 end
 
 """
-Returns all the vertices of a graph with exactly one neighbor.
+    leafvertices(H)
+
+Return the set of vertices with exactly one neighbor.
+
+See also [`edgevertices`](@ref), [`branchvertices`](@ref).
 """
 function leafvertices(G::Graph)
     return Set(v for v in keys(G.adj) if length(G.adj[v]) == 1)
 end
 
 """
-Returns all the vertices of a graph with exactly two neighbors
+    edgevertices(H)
+
+Return the set of vertices with exactly two neighbors.
+
+See also [`leafvertices`](@ref), [`branchvertices`](@ref).
 """
 function edgevertices(G::Graph)
     return Set(v for v in keys(G.adj) if length(G.adj[v]) == 2)
 end
 
 """
-Returns all the vertices of a graph with 3 or more neighbors
+    branchvertices(H)
+
+Return the set of vertices with 3 or more neighbors.
+
+See also [`leafvertices`](@ref), [`edgevertices`](@ref).
 """
 function branchvertices(G::Graph)
     return Set(v for v in keys(G.adj) if length(G.adj[v]) >= 3)

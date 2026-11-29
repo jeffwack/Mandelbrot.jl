@@ -1,6 +1,14 @@
-"A combinatorial Hubbard tree with cyclic order at each vertex. 
-It can be constructed from an AngledInternalAddress
-or a RationalAngle, and it can be used to construct a EmbeddedHubbardTree"
+"""
+    OrientedHubbardTree(AIA::AngledInternalAddress)
+    OrientedHubbardTree(θ::Rational)
+
+A combinatorial Hubbard tree with cyclic order at each vertex. 
+It can be constructed from an `AngledInternalAddress`
+or a `Rational` angle, and it can be used to construct an `EmbeddedHubbardTree`.
+Only periodic ``θ`` is supported.
+
+See also [`HubbardTree`](@ref), [`EmbeddedHubbardTree`](@ref).
+"""
 struct OrientedHubbardTree <: AbstractHubbardTree
     adj::Dict{Sequence, Vector{Sequence}}
     criticalpoint::Sequence{KneadingSymbol{3}}
@@ -32,11 +40,9 @@ function dynamiccomponents(htree)
     return Set([grandorbit(htree, x) for x in keys(htree)])
 end
 
-"""
-Then there are a unique point z ∈ {zk}n k=1 and two different components of T ∖ {z}
-such that the critical value is contained in one component and 0 and all other points
-zk not equal to z are in the other one
-"""
+# Then there are a unique point z ∈ {zk}n k=1 and two different components of T ∖ {z}
+# such that the critical value is contained in one component and 0 and all other points
+# zk not equal to z are in the other one
 function ischaracteristic(htree, periodicpoint)
 
     glarms = globalarms(htree.adj, periodicpoint)
@@ -72,7 +78,17 @@ end
 #The orbits of the tree should be divided up first,
 #then one characteristic point is found for each orbit
 """
-returns the set of characteristic points of a Hubbard tree
+    characteristicset(H)
+
+Return the set of characteristic points of a Hubbard tree (TreesBook, Definition 4.2).
+
+# Examples
+```jldoctest
+julia> characteristicset(HubbardTree(KneadingSequence(19//127)))
+2-element Vector{KneadingSequence}:
+ |A|
+ |AAB|
+```
 """
 function characteristicset(H)
     nodes = collect(keys(H.adj))
@@ -89,7 +105,7 @@ function characteristicset(H)
     zero = H.criticalpoint
     crit_value = shift(zero)
     path = nodepath(H, zero, crit_value)
-    D = []
+    D = KneadingSequence[]
     for node in path
         if node in C
             push!(D, node)
@@ -318,7 +334,21 @@ function anglesofbranch(OH, node)
 end
 
 """
-returns the binary expansion of the two external angles of the critical value of an OrientedHubbardTree
+    criticalanglesof(H::OrientedHubbardTree)
+    criticalanglesof(AIA::AngledInternalAddress)
+
+Return the binary expansion of the two external angles of the critical value of 
+an OrientedHubbardTree (TreesBook, Algorithm 13.6).
+
+# Examples
+```jldoctest
+julia> criticalanglesof(AngledInternalAddress(6//7))
+2-element Vector{BinaryExpansion}:
+ |101|
+ |110|
+```
+
+See also [`AngledInternalAddress`](@ref), [`parameter`](@ref).
 """
 function criticalanglesof(OH::OrientedHubbardTree)
     OZ = OH.onezero

@@ -114,17 +114,19 @@ function spideriterates(S0::Spider, n_iter::Int)
 end
 
 """
-    parameter(S0::Spider, max_iter::Int)
-    parameter(theta::Rational, max_iter::Int)
+    parameter(S0::Spider, max_iter::Int; rtol = 8eps())
+    parameter(theta::Rational, max_iter::Int; rtol = 8eps())
 
-Computes the parameter (center) of a hyperbolic component using the spider algorithm 
-described in [Hubbard_Schleicher_1995](@cite).
+For a given external angle θ, iteratively apply the spider map described in 
+[Hubbard_Schleicher_1995](@cite) and return the critical value c.
 
-For a given external angle θ, this iteratively applies the spider map until convergence
-to find the parameter c at the center of the corresponding hyperbolic component.
+When θ is periodic, c is the center of the corresponding hyperbolic component.
 
-# References
-- [Hubbard_Schleicher_1995](@cite): The spider algorithm
+# Examples
+```julia
+julia> parameter(1//7, 1000)
+-0.1225611668766532 + 0.7448617666197447im
+```
 """
 function parameter(S::Spider, max_iter::Int; rtol::Real = 8 * eps())
     c_last = S.legs[2][1] / 2

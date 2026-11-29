@@ -1,3 +1,15 @@
+"""
+    EmbeddedHubbardTree(H::OrientedHubbardTree; refinements = 5)
+    EmbeddedHubbardTree(θ::Rational; refinements = 5)
+
+The Hubbard tree embedded in the dynamical plane as a subset of a filled Julia set 
+(TreesBook, Definition 3.4).
+
+The center of the corresponding hyperbolic component is found using the spider 
+algorithm, via [`parameter`](@ref). Vertices not on the critical orbit are 
+placed using dynamic rays, and each edge is refined `refinements` times by 
+calculating preimages.
+"""
 struct EmbeddedHubbardTree
     htree::OrientedHubbardTree
     angle::Rational
@@ -7,9 +19,6 @@ struct EmbeddedHubbardTree
     edges::Dict{Set{Sequence{KneadingSymbol{3}}}, Tuple{Sequence{KneadingSymbol{3}}, Vector{ComplexF64}}}
 end
 
-"""
-The Hubbard tree embedded in the dynamical plane as a subset of a filled Julia set.  
-"""
 function EmbeddedHubbardTree(OHT::OrientedHubbardTree; refinements = 5)
 
     anglelist = allanglesof(OHT)

@@ -8,7 +8,7 @@ This file defines 'sequences' which represent infinite, eventually periodic inde
 
 An eventually periodic, one-sided sequence of elements indexed from 1 to infinity. 
 
-items[1:preperiod] appears once at the beginning of the sequence, then items[preperiod+1:end] repeats forever.
+`items[1:preperiod]` appears once at the beginning of the sequence, then `items[preperiod+1:end]` repeats forever.
 """
 struct Sequence{T}
     items::Vector{T}
@@ -101,7 +101,7 @@ end
 """
     shift(s::Sequence)
 
-Create a new sequence by discarding the first element of s.
+Create a new sequence by discarding the first element of `s`.
 """
 function shift(seq::Sequence{T}) where {T}
     if seq.preperiod == 0
@@ -128,7 +128,7 @@ end
 """
     prepend(s::Sequence, x)
 
-Create a new sequence with x as the first element, followed by s.
+Create a new sequence with `x` as the first element, followed by `s`.
 """
 function prepend(K::Sequence{T}, thing) where {T}
     item = thing isa T ? thing : T(thing)

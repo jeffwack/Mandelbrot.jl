@@ -57,7 +57,20 @@ function Sequence{KneadingSymbol{3}}(seq::Sequence{KneadingSymbol{2}})
 end
 
 """
-A kneading sequence is a combinatorial description of the orbit of an angle under doubling. The kneading sequence of an angle theta is defined as the theta itinerary of theta.
+    KneadingSequence(θ::Rational)
+
+The kneading sequence is a combinatorial description of the orbit of an angle under doubling, 
+defined as the itinerary of ``θ`` with respect to the partition of the circle by ``θ/2`` and ``(θ+1)/2``
+[Bruin_Kaffl_Schleicher_2009](@cite) (TreesBook, Definition 2.1).
+
+# Examples
+```jldoctest
+julia> KneadingSequence(1//7)
+|AA*₂|
+
+julia> KneadingSequence(1//6)
+A|AB|
+```
 """
 const KneadingSequence = Sequence{<:KneadingSymbol}
 
@@ -68,7 +81,15 @@ end
 
 # I don't like how this 'bakes in' *2
 """
-The orbit of an angle under doubling is the Sequence of angles obtained by iteratively applying the map x -> 2*x (mod 1)
+    orbit(θ::Rational)
+
+Return the orbit of the angle `θ` under doubling ``θ ↦ 2θ`` mod 1, as a `Sequence`.
+
+# Examples
+```jldoctest
+julia> orbit(1//6)
+1//6|1//3 2//3|
+```
 """
 function orbit(angle::T) where {T}
     items = T[]
@@ -84,6 +105,11 @@ function orbit(angle::T) where {T}
 
 end
 
+"""
+    orbit(s::Sequence)
+
+Return the orbit of `s` under [`shift`](@ref), as a `Sequence` of sequences.
+"""
 function orbit(seq::Sequence)
     items = Sequence[]
 
@@ -147,10 +173,22 @@ function Base.isless(a::Digit{M}, b::Digit{N}) where {M, N}
     end
 end
 
+"""
+    BinaryExpansion(θ::Rational)
+
+The binary expansion of an angle ``θ ∈ [0, 1)`` as a `Sequence`. This can be interpreted either as place-value representation of the angle, or as an itinerary of the angle under doubling.
+
+# Examples
+```jldoctest
+julia> BinaryExpansion(1//6)
+0|01|
+
+julia> Rational(BinaryExpansion(1//6))
+1//6
+```
+"""
 const BinaryExpansion = Sequence{Digit{2}}
 
-""" The binary expansion of an angle is a sequence of 1s and 0s which can be interpreted either as place-value representation of the angle, or as an itinerary of the angle under angle doubling.
-"""
 function BinaryExpansion(theta)
     orb = orbit(theta % 1)
     itinerary = Digit{2}[]
