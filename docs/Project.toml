@@ -8,4 +8,4 @@ Mandelbrot = "52854307-bbd1-4ac7-933f-adc0936abe8a"
 
 [sources]
 BrotViz = {path = "../../BrotViz"}
-Mandelbrot = {path = "/home/jeff/.julia/dev/Mandelbrot"}
+Mandelbrot = {path = ".."}

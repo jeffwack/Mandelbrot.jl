@@ -57,6 +57,10 @@ function spidermap(S::Spider; R = 1.0e6)
     sourceidxs = goestoidx(S.orbit)
     critical = S.orbit.preperiod == 0 ? n : 0
     for ii in 2:n
+        if ii == critical
+            newfeet[ii] = 0.0 + 0.0im
+            continue
+        end
         source_foot = feet[sourceidxs[ii]]
         num = intersection_number(legs[1], (1.0 + 0.0im, source_foot))
         sg = (-1)^(num - S.kneading_sequence[ii].value + 1)
@@ -76,9 +80,9 @@ function spidermap(S::Spider; R = 1.0e6)
 
         if ii == critical
             probe = lift_leg(path[2:end], 1, ComplexF64[], ComplexF64[])[end]
-            probeisstar2 = onleft(0.0 + 0.0im, newLegs[1][end], probe)
-            wantstar2 = S.kneading_sequence[ii] == KneadingSymbol{4}("*₂")
-            if probeisstar2 == wantstar2
+            probeisstar1 = onleft(0.0 + 0.0im, newLegs[1][end], probe)
+            wantstar1 = S.kneading_sequence[ii] == KneadingSymbol{4}("*₁")
+            if probeisstar1 == wantstar1
                 branch = 1
             else
                 branch = -1

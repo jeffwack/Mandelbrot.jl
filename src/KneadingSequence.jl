@@ -66,7 +66,7 @@ defined as the itinerary of ``θ`` with respect to the partition of the circle b
 # Examples
 ```jldoctest
 julia> KneadingSequence(1//7)
-|AA*₂|
+|AA*₁|
 
 julia> KneadingSequence(1//6)
 A|AB|
@@ -135,9 +135,9 @@ function thetaitinerary(theta, orb::Sequence)
 
     for angle in orb.items
         if angle == a
-            push!(itinerary, KneadingSymbol{4}("*₁"))
-        elseif angle == b
             push!(itinerary, KneadingSymbol{4}("*₂"))
+        elseif angle == b
+            push!(itinerary, KneadingSymbol{4}("*₁"))
         elseif angle > a && angle < b
             push!(itinerary, KneadingSymbol{4}("A"))
         else
@@ -240,9 +240,9 @@ function thetaitinerary(theta::BinaryExpansion, orb::Sequence)
 
     for angle in orb.items
         if angle == a
-            push!(itinerary, KneadingSymbol{4}("*₁"))
-        elseif angle == b
             push!(itinerary, KneadingSymbol{4}("*₂"))
+        elseif angle == b
+            push!(itinerary, KneadingSymbol{4}("*₁"))
         elseif angle > a && angle < b
             push!(itinerary, KneadingSymbol{4}("A"))
         else

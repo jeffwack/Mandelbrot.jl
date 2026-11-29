@@ -20,18 +20,19 @@ makedocs(;
     plugins = [bib],
     pages = [
         "Home" => "index.md",
-        "Introduction" => "introduction.md",
-        "Kneading sequences" => "kneadingsequence.md",
-        "Dynamic rays" => "dynamicrays.md",
-        "Finding the angle of an oriented Hubbard Tree" => "embeddedhubbardtree2angle.md",
-        "Hubbard trees" => "hubbardtrees.md",
-        "Angled internal addresses" => "angledaddress.md",
-        "Julia sets" => "juliasets.md",
-        "Examples of Hubbard trees" => "smallesttree.md",
-        "Tree Plot Gallery" => "treeplots.md",
-        "Spider Algorithm" => "spider.md",
-        "API" => "api.md",
-        "Bibliography" => "bibliography.md",
+        "Guide" => [
+            "Introduction" => "introduction.md",
+            "Kneading Sequences" => "kneadingsequence.md",
+            "Spider Algorithm" => "spider.md",
+            "Internal Addresses" => "angledaddress.md",
+            "Hubbard Trees" => "hubbardtrees.md",
+            "Julia Sets and Dynamic Rays" => "juliasets.md",
+        ],
+        "Gallery" => "treeplots.md",
+        "Reference" => [
+            "API" => "api.md",
+            "Bibliography" => "bibliography.md",
+        ],
     ],
 )
 
