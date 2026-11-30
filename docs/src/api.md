@@ -44,7 +44,7 @@ parameter
 
 ## Source File Dependencies
 
-```@mermaid
+```mermaid
 flowchart TD
     Seq["Sequences.jl"]
     KS["KneadingSequence.jl"]

@@ -1,7 +1,7 @@
 # Mandelbrot.jl
 
 ## Package Features
-```@mermaid
+```mermaid
 flowchart TD
     RA["Rational angle"]
     AIA["Angled internal address"]
@@ -38,7 +38,7 @@ flowchart TD
     LP --> EVHT
     CP -- "critical orbit" --> EVHT
     OHT --> EVHT
-    EVHT -- refinetree! --> EHT
+    EVHT -- "refinetree!" --> EHT
 
     CP ==> JS(["Julia set"])
     ER ==> ERout(["External rays"])
@@ -47,10 +47,8 @@ flowchart TD
 
 ## Related Work
 
-https://github.com/evsmath/Hubbard-tree-automata/tree/main
-
-https://www.mndynamics.com/indexp.html
-
-https://mathr.co.uk/web/m-code.html
+- [Hubbard-tree-automata](https://github.com/evsmath/Hubbard-tree-automata/tree/main)
+- [Mandel](https://www.mndynamics.com/indexp.html)
+- [mathr.co.uk m-code](https://mathr.co.uk/web/m-code.html)
 
 
