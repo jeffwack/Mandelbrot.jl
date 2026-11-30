@@ -15,7 +15,7 @@ generationtreeplot!(Axis(fig[1,2], title="Generation"), 1//7)
 fig
 ```
 
-## ``3/15`` (internal address ``[1,2,4]``)
+## ``3/15`` (internal address ``[1,3,4]``)
 
 ```@example treeplots
 fig = Figure(size=(600, 300))

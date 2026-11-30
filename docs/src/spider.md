@@ -1,6 +1,9 @@
 # Spider Algorithm
 
-The spider algorithm computes the parameter of a quadratic polynomial from an external angle [Hubbard_Schleicher_1995](@cite). It works by iterating a "spider" — a collection of legs connecting the critical point to infinity — until convergence.
+The spider algorithm [Hubbard_Schleicher_1995](@cite) describes an algorithm to find, for any
+given angle `θ`, a complex parameter `c` such that `f_c(z)` has dynamics which correspond
+precisely to the dynamics of `θ` under doubling. It works by iterating a "spider" — a collection
+of legs connecting the points of the critical orbit to infinity — until convergence.
 
 ## ``2/9``
 
@@ -25,8 +28,6 @@ nothing # hide
 
 ![Spider algorithm for 2/9](spider_2_9.gif)
 
-## Introduction
-
 ```@example standardspider
 using Mandelbrot
 using BrotViz
@@ -43,19 +44,10 @@ spiderplot!(ax,S)
 fig
 ```
 
-```@example kneadingseq
-using Mandelbrot
-
-K = KneadingSequence(4//15)
-```
-
-
-
-
-
 ## References
 
 ```@bibliography
 Pages = [@__FILE__]
+Canonical = false
 ```
 

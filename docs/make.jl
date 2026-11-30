@@ -3,6 +3,7 @@ using CairoMakie
 using BrotViz
 using Documenter
 using DocumenterCitations
+using DocumenterMermaid
 
 DocMeta.setdocmeta!(Mandelbrot, :DocTestSetup, :(using Mandelbrot); recursive = true)
 
@@ -26,7 +27,7 @@ makedocs(;
             "Spider Algorithm" => "spider.md",
             "Internal Addresses" => "angledaddress.md",
             "Hubbard Trees" => "hubbardtrees.md",
-            "Julia Sets and Dynamic Rays" => "juliasets.md",
+            "Dynamic Rays" => "juliasets.md",
         ],
         "Gallery" => "treeplots.md",
         "Reference" => [
