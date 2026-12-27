@@ -1,7 +1,7 @@
 struct Spider
     angle::Rational
     orbit::Sequence
-    kneading_sequence::Sequence{KneadingSymbol{4}}
+    kneading_sequence::Sequence{KneadingSymbol{2}}
     legs::Vector{Vector{ComplexF64}}
 end
 

@@ -3,7 +3,7 @@
 abstract type AbstractHubbardTree <: Graph end
 
 function criticalpoint(H)
-    return first(filter(x -> x[1] == KneadingSymbol{3}("*"), vertices(H)))
+    return first(filter(x -> x[1] == KneadingSymbol{2}(0), vertices(H)))
 end
 
 """
@@ -17,13 +17,19 @@ kneading sequence using the triod algorithm described in
 See also [`OrientedHubbardTree`](@ref).
 """
 struct HubbardTree <: AbstractHubbardTree
-    adj::Dict{Sequence{KneadingSymbol{3}}, Set{Sequence{KneadingSymbol{3}}}}
-    criticalpoint::Sequence{KneadingSymbol{3}}
+    adj::Dict{Sequence{KneadingSymbol{2}}, Set{Sequence{KneadingSymbol{2}}}}
+    criticalpoint::Sequence{KneadingSymbol{2}}
 end
 
 function HubbardTree(K::KneadingSequence)
-    K = Sequence{KneadingSymbol{3}}(K)
-    starK = prepend(K, KneadingSymbol{3}("*"))
+    if K.preperiod == 0
+        symblist = copy(K.items)
+        symblist[end] = KneadingSymbol{2}(0)
+        K = Sequence{KneadingSymbol{2}}(symblist, 0)
+    end
+
+    starK = prepend(K, KneadingSymbol{2}(0))
+
     #We begin with the critical orbit
     markedpoints = copy(orbit(shift, starK).items)
 
@@ -94,12 +100,12 @@ function iteratetriod(K::Sequence, triod::Tuple{Sequence, Sequence, Sequence})
         if triod[1].items[1] == triod[2].items[1] && triod[1].items[1] == triod[3].items[1]
             triod = (shift(triod[1]), shift(triod[2]), shift(triod[3]))
 
-        elseif Set([triod[1].items[1], triod[2].items[1], triod[3].items[1]]) == Set([KneadingSymbol{3}("A"), KneadingSymbol{3}("B"), KneadingSymbol{3}("*")])
-            if triod[1].items[1] == KneadingSymbol{3}("*")
+        elseif Set([triod[1].items[1], triod[2].items[1], triod[3].items[1]]) == Set([KneadingSymbol{2}(1), KneadingSymbol{2}(2), KneadingSymbol{2}(0)])
+            if triod[1].items[1] == KneadingSymbol{2}(0)
                 middle = triodList[1][1]
-            elseif triod[2].items[1] == KneadingSymbol{3}("*")
+            elseif triod[2].items[1] == KneadingSymbol{2}(0)
                 middle = triodList[1][2]
-            elseif triod[3].items[1] == KneadingSymbol{3}("*")
+            elseif triod[3].items[1] == KneadingSymbol{2}(0)
                 middle = triodList[1][3]
             end
 
@@ -145,11 +151,11 @@ function majorityvote(arms::Tuple{Sequence, Sequence, Sequence})
 end
 
 function majorityvote(S::Sequence)
-    newitems = KneadingSymbol{3}[]
+    newitems = KneadingSymbol{2}[]
     for triod in S.items
         push!(newitems, majorityvote(triod))
     end
-    return Sequence{KneadingSymbol{3}}(newitems, S.preperiod)
+    return Sequence{KneadingSymbol{2}}(newitems, S.preperiod)
 end
 
 #This function is a wrapper for findall which throws an error if there is not exactly one element satisfying f

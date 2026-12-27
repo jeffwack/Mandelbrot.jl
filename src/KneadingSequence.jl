@@ -1,59 +1,32 @@
 struct KneadingSymbol{N}
     value::Int
     function KneadingSymbol{N}(value::Int) where {N}
-        1 <= value <= N || error("Value must be in range [1, $N]")
+        0 <= value <= N || error("Value must be in range [0, $N]")
         return new{N}(value)
     end
 end
 
-Base.hash(k::KneadingSymbol{N}, h::UInt64) where {N} = hash((N, k.value), h)
-
-const KNEADING_ALPHABETS = Dict(
-    2 => ["A", "B"],
-    3 => ["A", "B", "*"],
-    4 => ["A", "B", "*₁", "*₂"],
-)
-
-function KneadingSymbol{N}(s::String) where {N}
-    idx = findfirst(==(s), KNEADING_ALPHABETS[N])
-    idx === nothing && error("\"$s\" is not in the $N-symbol alphabet")
-    return KneadingSymbol{N}(idx)
-end
-
-function Base.show(io::IO, k::KneadingSymbol{N}) where {N}
-    return print(io, KNEADING_ALPHABETS[N][k.value])
-end
-
-separator(::Type{<:KneadingSymbol}) = ""
-
-# Convert 2->3 (embed: A,B stay as A,B)
-function KneadingSymbol{3}(k::KneadingSymbol{2})
-    return KneadingSymbol{3}(k.value)
-end
-
-# Convert 4->3 (forget: both stars collapse to single star)
-function KneadingSymbol{3}(k::KneadingSymbol{4})
-    if k.value <= 2  # A or B
-        return KneadingSymbol{3}(k.value)
-    else  # *₁ or *₂ both become *
-        return KneadingSymbol{3}(3)
+function Base.show(io::IO, s::KneadingSymbol{N}) where {N}
+    k = s.value
+    return if k == 0
+        print(io, "*")
+    else
+        chars = Char[]
+        while k > 0
+            k, r = divrem(k - 1, 26)
+            pushfirst!(chars, 'A' + r)
+        end
+        print(io, String(chars))
     end
 end
 
-# Identity: 3→3
-KneadingSymbol{3}(k::KneadingSymbol{3}) = k
-
-function Sequence{KneadingSymbol{3}}(seq::Sequence{KneadingSymbol{4}})
-    return Sequence{KneadingSymbol{3}}(KneadingSymbol{3}.(seq.items), seq.preperiod)
-end
-
-function Sequence{KneadingSymbol{3}}(seq::Sequence{KneadingSymbol{2}})
-    symblist = KneadingSymbol{3}.(copy(seq.items))
-    pre = seq.preperiod
-    if seq.preperiod == 0
-        symblist[end] = KneadingSymbol{3}("*")
+#Separator is called by the Sequence show method
+function separator(::Type{<:KneadingSymbol{N}}) where {N}
+    if N > 26
+        return " "
+    else
+        return ""
     end
-    return Sequence{KneadingSymbol{3}}(symblist, seq.preperiod)
 end
 
 """
@@ -66,7 +39,7 @@ defined as the itinerary of ``θ`` with respect to the partition of the circle b
 # Examples
 ```jldoctest
 julia> KneadingSequence(1//7)
-|AA*₁|
+|AA*|
 
 julia> KneadingSequence(1//6)
 A|AB|
@@ -111,21 +84,21 @@ end
 function thetaitinerary(theta, orb::Sequence)
     a = theta / 2
     b = theta / 2 + 1 // 2
-    itinerary = KneadingSymbol{4}[]
+    itinerary = KneadingSymbol{2}[]
 
     for angle in orb.items
         if angle == a
-            push!(itinerary, KneadingSymbol{4}("*₂"))
+            push!(itinerary, KneadingSymbol{2}(0))
         elseif angle == b
-            push!(itinerary, KneadingSymbol{4}("*₁"))
+            push!(itinerary, KneadingSymbol{2}(0))
         elseif angle > a && angle < b
-            push!(itinerary, KneadingSymbol{4}("A"))
+            push!(itinerary, KneadingSymbol{2}(1))
         else
-            push!(itinerary, KneadingSymbol{4}("B"))
+            push!(itinerary, KneadingSymbol{2}(2))
         end
     end
 
-    return Sequence{KneadingSymbol{4}}(itinerary, orb.preperiod)
+    return Sequence{KneadingSymbol{2}}(itinerary, orb.preperiod)
 end
 
 
@@ -213,20 +186,20 @@ end
 function thetaitinerary(theta::BinaryExpansion, orb::Sequence)
     a = prepend(theta, 0)
     b = prepend(theta, 1)
-    itinerary = KneadingSymbol{4}[]
+    itinerary = KneadingSymbol{2}[]
 
     for angle in orb.items
         if angle == a
-            push!(itinerary, KneadingSymbol{4}("*₂"))
+            push!(itinerary, KneadingSymbol{2}(0))
         elseif angle == b
-            push!(itinerary, KneadingSymbol{4}("*₁"))
+            push!(itinerary, KneadingSymbol{2}(0))
         elseif angle > a && angle < b
-            push!(itinerary, KneadingSymbol{4}("A"))
+            push!(itinerary, KneadingSymbol{2}(1))
         else
-            push!(itinerary, KneadingSymbol{4}("B"))
+            push!(itinerary, KneadingSymbol{2}(2))
         end
     end
 
-    return Sequence{KneadingSymbol{4}}(itinerary, orb.preperiod)
+    return Sequence{KneadingSymbol{2}}(itinerary, orb.preperiod)
 
 end

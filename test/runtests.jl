@@ -4,7 +4,7 @@ using Test
 @testset "Mandelbrot.jl" begin
 
     @testset "Kneading Sequences" begin
-        @test Mandelbrot.Sequence{Mandelbrot.KneadingSymbol{3}}(KneadingSequence(3 // 5)) == Mandelbrot.Sequence{Mandelbrot.KneadingSymbol{3}}(KneadingSequence(2 // 5))
+        @test KneadingSequence(3 // 5) == KneadingSequence(2 // 5)
     end
 
     @testset "Internal Addresses" begin

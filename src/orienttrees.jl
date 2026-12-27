@@ -11,9 +11,9 @@ See also [`HubbardTree`](@ref), [`EmbeddedHubbardTree`](@ref).
 """
 struct OrientedHubbardTree <: AbstractHubbardTree
     adj::Dict{Sequence, Vector{Sequence}}
-    criticalpoint::Sequence{KneadingSymbol{3}}
-    boundary::Vector{Sequence{KneadingSymbol{3}}}
-    onezero::Dict{Sequence{KneadingSymbol{3}}, Union{Nothing, Digit{2}}}
+    criticalpoint::Sequence{KneadingSymbol{2}}
+    boundary::Vector{Sequence{KneadingSymbol{2}}}
+    onezero::Dict{Sequence{KneadingSymbol{2}}, Union{Nothing, Digit{2}}}
 end
 
 function forwardimages(htree)
@@ -93,7 +93,7 @@ julia> characteristicset(HubbardTree(KneadingSequence(19//127)))
 function characteristicset(H)
     nodes = collect(keys(H.adj))
     periodicnodes = filter(x -> x.preperiod == 0, nodes)
-    C = Sequence{KneadingSymbol{3}}[]
+    C = Sequence{KneadingSymbol{2}}[]
     for node in periodicnodes
         if ischaracteristic(H, node)
             push!(C, node)
@@ -144,13 +144,13 @@ function OrientedHubbardTree(AIA::AngledInternalAddress)
         push!(orientedH, Pair(node, collect(H.adj[node])))
     end
 
-    mbeta = Sequence{KneadingSymbol{3}}(KneadingSymbol{3}[KneadingSymbol{3}("A"), KneadingSymbol{3}("B")], 1)
+    mbeta = Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(1), KneadingSymbol{2}(2)], 1)
     #deal with beta orbit
     for node in orbit(shift, mbeta).items
         push!(orientedH, Pair(node, collect(H.adj[node])))
     end
 
-    if orientedH[zero][1].items[1] == KneadingSymbol{3}("B")
+    if orientedH[zero][1].items[1] == KneadingSymbol{2}(2)
         circshift!(orientedH[zero], 1)
     end
 
@@ -235,8 +235,8 @@ function orientpreimages(H, P, target)
 end
 
 function addboundary(htree::HubbardTree)
-    beta = Sequence{KneadingSymbol{3}}(KneadingSymbol{3}[KneadingSymbol{3}("B")], 0)
-    mbeta = Sequence{KneadingSymbol{3}}(KneadingSymbol{3}[KneadingSymbol{3}("A"), KneadingSymbol{3}("B")], 1)
+    beta = Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(2)], 0)
+    mbeta = Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(1), KneadingSymbol{2}(2)], 1)
     H = extend(htree, beta)
     H = extend(H, mbeta)
 
@@ -438,8 +438,8 @@ function allanglesof(OH::OrientedHubbardTree)
         end
     end
 
-    push!(pairs, Pair(Sequence{KneadingSymbol{3}}(KneadingSymbol{3}[KneadingSymbol{3}("B")], 0), [BinaryExpansion([Digit{2}(0)], 0)]))
-    push!(pairs, Pair(Sequence{KneadingSymbol{3}}(KneadingSymbol{3}[KneadingSymbol{3}("A"), KneadingSymbol{3}("B")], 1), [BinaryExpansion([Digit{2}(1), Digit{2}(0)], 1)]))
+    push!(pairs, Pair(Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(2)], 0), [BinaryExpansion([Digit{2}(0)], 0)]))
+    push!(pairs, Pair(Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(1), KneadingSymbol{2}(2)], 1), [BinaryExpansion([Digit{2}(1), Digit{2}(0)], 1)]))
 
     #last we do the preperiodic branch points. This is slow!
     for node in keys(H)

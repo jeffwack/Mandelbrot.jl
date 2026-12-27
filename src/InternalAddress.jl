@@ -37,15 +37,15 @@ end
 function KneadingSequence(intadd::InternalAddress)
     address = copy(intadd.addr)
     if address == [1]
-        return Sequence{KneadingSymbol{2}}([KneadingSymbol{2}("A")], 0)
+        return Sequence{KneadingSymbol{2}}([KneadingSymbol{2}(1)], 0)
     else
         s = pop!(address)
         K = KneadingSequence(InternalAddress(address))
         R = K.items[mod1.(1:(s - 1), end)]
-        if K.items[mod1(s, end)] == KneadingSymbol{2}("A")
-            push!(R, KneadingSymbol{2}("B"))
+        if K.items[mod1(s, end)] == KneadingSymbol{2}(1)
+            push!(R, KneadingSymbol{2}(2))
         else
-            push!(R, KneadingSymbol{2}("A"))
+            push!(R, KneadingSymbol{2}(1))
         end
         return Sequence{KneadingSymbol{2}}(R, 0)
     end

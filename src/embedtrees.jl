@@ -15,8 +15,8 @@ struct EmbeddedHubbardTree
     angle::Rational
     rays::Dict{BinaryExpansion, Vector{ComplexF64}}
     parameter::ComplexF64
-    vertices::Dict{Sequence{KneadingSymbol{3}}, ComplexF64}
-    edges::Dict{Set{Sequence{KneadingSymbol{3}}}, Tuple{Sequence{KneadingSymbol{3}}, Vector{ComplexF64}}}
+    vertices::Dict{Sequence{KneadingSymbol{2}}, ComplexF64}
+    edges::Dict{Set{Sequence{KneadingSymbol{2}}}, Tuple{Sequence{KneadingSymbol{2}}, Vector{ComplexF64}}}
 end
 
 function EmbeddedHubbardTree(OHT::OrientedHubbardTree; refinements = 5)
@@ -56,8 +56,8 @@ function EmbeddedHubbardTree(OHT::OrientedHubbardTree; refinements = 5)
 
     zvalues = Dict{Sequence, ComplexF64}()
     for node in keys(OHT.adj)
-        if KneadingSymbol{3}("*") in node.items #then it is in the critical orbit
-            idx = findone(x -> x == KneadingSymbol{3}("*"), node.items)
+        if KneadingSymbol{2}(0) in node.items #then it is in the critical orbit
+            idx = findone(x -> x == KneadingSymbol{2}(0), node.items)
             push!(zvalues, Pair(node, paramorbit[mod1(n - idx + 2, n)]))
         else
             list = [rays[angle][end] for angle in anglelist[node]]
