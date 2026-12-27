@@ -81,7 +81,7 @@ function spidermap(S::Spider; R = 1.0e6)
         if ii == critical
             probe = lift_leg(path[2:end], 1, ComplexF64[], ComplexF64[])[end]
             probeisstar1 = onleft(0.0 + 0.0im, newLegs[1][end], probe)
-            wantstar1 = S.kneading_sequence[ii] == KneadingSymbol{4}("*₁")
+            wantstar1 = S.orbit.items[ii] == (S.angle + 1) // 2
             if probeisstar1 == wantstar1
                 branch = 1
             else
