@@ -259,14 +259,15 @@ function labelonezero(htree, zero, boundary)
 
         idx = mod1(idx + 1, num_neighbors)
         sym = Digit{2}(1)
+        arms = globalarms(htree, activenode)
+
         while htree[activenode][idx] != nextnode
             if htree[activenode][idx] == lastnode
                 sym = Digit{2}(0)
             else
                 push!(OZ, Pair(htree[activenode][idx], sym))
                 #go down the rabbit hole
-                keyvalue = component(removenode(htree, activenode), htree[activenode][idx])
-                for child in push!(keyvalue[2], keyvalue[1])
+                for child in arms[htree[activenode][idx]]
                     push!(OZ, Pair(child, sym))
                 end
             end
