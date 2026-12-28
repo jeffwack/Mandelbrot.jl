@@ -45,11 +45,13 @@ julia> KneadingSequence(1//6)
 A|AB|
 ```
 """
-const KneadingSequence = Sequence{<:KneadingSymbol}
+const KneadingSequence{N} = Sequence{KneadingSymbol{N}}
 
-function KneadingSequence(angle)
-    orb = orbit(double, angle)
-    return thetaitinerary(angle, orb)
+KneadingSequence(angle) = KneadingSequence{2}(angle)
+
+function KneadingSequence{N}(angle) where {N}
+    orb = orbit(x -> N * x % 1, angle)
+    return thetaitinerary(angle, orb, N)
 end
 
 function double(x)
@@ -76,29 +78,20 @@ function orbit(f, x::T) where {T}
     return Sequence{T}(items, preperiod)
 end
 
-
-function thetaitinerary(theta, angle)
-    return thetaitinerary(theta, orbit(double, angle))
-end
-
-function thetaitinerary(theta, orb::Sequence)
-    a = theta / 2
-    b = theta / 2 + 1 // 2
-    itinerary = KneadingSymbol{2}[]
-
+function thetaitinerary(theta, orb::Sequence, N)
+    itinerary = KneadingSymbol{N}[]
+    s = floor(Int, (N - 1) * mod(theta, 1))
+    a = (theta + s) / N
     for angle in orb.items
-        if angle == a
-            push!(itinerary, KneadingSymbol{2}(0))
-        elseif angle == b
-            push!(itinerary, KneadingSymbol{2}(0))
-        elseif angle > a && angle < b
-            push!(itinerary, KneadingSymbol{2}(1))
+        u = mod(N * (angle - a), N)
+        if isinteger(u)
+            push!(itinerary, KneadingSymbol{N}(0))
         else
-            push!(itinerary, KneadingSymbol{2}(2))
+            push!(itinerary, KneadingSymbol{N}(Int(floor(u)) + 1))
         end
     end
 
-    return Sequence{KneadingSymbol{2}}(itinerary, orb.preperiod)
+    return Sequence{KneadingSymbol{N}}(itinerary, orb.preperiod)
 end
 
 
@@ -181,25 +174,4 @@ function Base.Rational(digits::Sequence{Digit{N}}) where {N}
     else
         return theta
     end
-end
-
-function thetaitinerary(theta::BinaryExpansion, orb::Sequence)
-    a = prepend(theta, 0)
-    b = prepend(theta, 1)
-    itinerary = KneadingSymbol{2}[]
-
-    for angle in orb.items
-        if angle == a
-            push!(itinerary, KneadingSymbol{2}(0))
-        elseif angle == b
-            push!(itinerary, KneadingSymbol{2}(0))
-        elseif angle > a && angle < b
-            push!(itinerary, KneadingSymbol{2}(1))
-        else
-            push!(itinerary, KneadingSymbol{2}(2))
-        end
-    end
-
-    return Sequence{KneadingSymbol{2}}(itinerary, orb.preperiod)
-
 end

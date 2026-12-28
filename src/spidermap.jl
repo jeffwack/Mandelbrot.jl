@@ -12,7 +12,7 @@ end
 
 function standardspider(theta)
     orb = orbit(double, theta)
-    K = thetaitinerary(theta, orb) #the kneading sequence is calculated like so to avoid recalculating the orbit of theta
+    K = thetaitinerary(theta, orb, 2) #the kneading sequence is calculated like so to avoid recalculating the orbit of theta
     legs = standardlegs(orb)
     return Spider(theta, orb, K, legs)
 end
