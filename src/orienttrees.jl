@@ -85,29 +85,19 @@ Return the set of characteristic points of a Hubbard tree (TreesBook, Definition
 # Examples
 ```jldoctest
 julia> characteristicset(HubbardTree(KneadingSequence(19//127)))
-2-element Vector{KneadingSequence}:
+2-element Vector{KneadingSequence{2}}:
  |A|
  |AAB|
 ```
 """
 function characteristicset(H)
-    nodes = collect(keys(H.adj))
-    periodicnodes = filter(x -> x.preperiod == 0, nodes)
-    C = Sequence{KneadingSymbol{2}}[]
-    for node in periodicnodes
-        if ischaracteristic(H, node)
-            push!(C, node)
-        end
-    end
-    #before returning this vector we must put it in order from 0 to the critical point.
-    #This will result later in the correct numerators being matched up with the correct characteristic points
-    #There should be a single element of C which is between 0 and all the other elements
     zero = H.criticalpoint
     crit_value = shift(zero)
     path = nodepath(H, zero, crit_value)
-    D = KneadingSequence[]
+
+    D = Sequence{KneadingSymbol{2}}[]
     for node in path
-        if node in C
+        if node.preperiod == 0 && ischaracteristic(H, node)
             push!(D, node)
         end
     end
