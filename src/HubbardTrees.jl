@@ -30,6 +30,11 @@ function HubbardTree(K::KneadingSequence)
 
     starK = prepend(K, KneadingSymbol{2}(0))
 
+    #check for the trivial tree
+    if starK == K
+        return HubbardTree(Dict(starK => Set{typeof(starK)}()), starK)
+    end
+
     #We begin with the critical orbit
     markedpoints = copy(orbit(shift, starK).items)
 
@@ -87,6 +92,12 @@ end
 function extend(H::HubbardTree, new::Sequence)
     Z = criticalpoint(H)
     K = shift(Z)
+
+    #the trivial tree has no edges to search
+    if isempty(H.adj[Z])
+        return HubbardTree(addto(H.adj, Z, new), Z)
+    end
+
     return HubbardTree(addsequence(H.adj, K, (Z, deepcopy(H.adj[Z])), new), Z)
 end
 

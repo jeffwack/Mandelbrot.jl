@@ -133,6 +133,12 @@ julia> parameter(1//7, 1000)
 ```
 """
 function parameter(S::Spider, max_iter::Int; rtol::Real = 8 * eps())
+
+    #check for trivial spider
+    if length(S.legs) == 1
+        return 0.0 + 0.0im
+    end
+
     c_last = S.legs[2][1] / 2
     for ii in 1:max_iter
         S = spidermap(S)

@@ -169,6 +169,10 @@ function Base.Rational(digits::Sequence{Digit{N}}) where {N}
             theta += r * digit.value * (BigInt(1) // BigInt(N))^(ii)
         end
     end
+
+    #this fix is for mapping 1 to 0
+    theta = theta % 1
+
     if numerator(theta) <= typemax(Int) && denominator(theta) <= typemax(Int)
         return Rational{Int}(theta)
     else

@@ -5,6 +5,7 @@ using Test
 
     @testset "Kneading Sequences" begin
         @test KneadingSequence(3 // 5) == KneadingSequence(2 // 5)
+        @test KneadingSequence(0 // 1) == KneadingSequence(1 // 1)
     end
 
     @testset "Internal Addresses" begin
@@ -29,6 +30,7 @@ using Test
         @test roundtrip(7 // 19)
         @test roundtrip(6 // 7)
         @test roundtrip(103 // 255)
+        @test roundtrip(0 // 1)
     end
 
     @testset "Spiders" begin
@@ -50,6 +52,7 @@ using Test
         @test lands(1 // 6, 0.0 + 1.0im)
         @test lands(5 // 12, -1.5436890126920764 + 0.0im)
         @test lands(9 // 56, -0.10109636384562216 + 0.9562865108091415im)
+        @test lands(0 // 1, 0.0 + 0.0im)
     end
 
 end
