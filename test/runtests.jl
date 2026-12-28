@@ -28,6 +28,7 @@ using Test
         @test roundtrip(2 // 9)
         @test roundtrip(7 // 19)
         @test roundtrip(6 // 7)
+        @test roundtrip(103 // 255)
     end
 
     @testset "Spiders" begin

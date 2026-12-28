@@ -179,13 +179,11 @@ function orientnode(H, source, target)
 
 end
 
-#SKETCHY SKETCHY
 function orientcharacteristic(H, node, ang)
     num = numerator(ang)
     den = denominator(ang)
     glarms = globalarms(H.adj, node)
     zero = H.criticalpoint
-    per = zero.period
     c = shift(zero)
     q = length(glarms)
     n = node.period
@@ -194,13 +192,22 @@ function orientcharacteristic(H, node, ang)
         error("the denominator of the characteristic angle does not match the order of the branch point")
     end
 
-    #the characteristic point has arms towards 1-n,1,1+n,1+2n, where n is the period of the characteristic point
-    #the numerator tells us the arm towards 1 is in position num
-    #with 0-indexing
-    #1-n, 0%q
-    #1,num%q
-    #1+n,2*num
-    indexpairs = [Pair(neighbortowards(H.adj, node, shiftby(c, per + n * x)), mod1(x * num, q)) for x in -1:(q - 2)]
+    # We want to assign an index to each arm. The numerator, 'num,' of the AngledInternalAddress tells us that the arm containing
+    # the critical value is mapped to position 'num' by f^n, which maps the characteristic point to itself and permutes the arms.
+
+    indexpairs = []
+    #start by assigning the index of the arm containing c1, then calculate nth return one step at a time for other arms
+    arm = neighbortowards(H.adj, node, c)
+    for k in 0:(q - 1)
+        push!(indexpairs, Pair(arm, mod1(k * num, q)))
+        base = node
+        for _ in 1:n
+            #track which arm contains the image
+            arm = neighbortowards(H.adj, shift(base), shift(arm))
+            base = shift(base)
+        end
+    end
+
     oriented = [x[1] for x in sort(indexpairs, by = z -> z[2])]
     return Pair(node, oriented)
 end
