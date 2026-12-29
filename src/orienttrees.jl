@@ -234,12 +234,17 @@ end
 function addboundary(htree::HubbardTree)
     beta = Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(2)], 0)
     mbeta = Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(1), KneadingSymbol{2}(2)], 1)
-    H = extend(htree, beta)
-    H = extend(H, mbeta)
 
-    boundary = nodepath(H, beta, mbeta)
+    points = [beta, mbeta]
+    for point in points
+        if !(point in keys(htree.adj))
+            htree = extend(htree, point)
+        end
+    end
 
-    return (H, boundary)
+    boundary = nodepath(htree, beta, mbeta)
+
+    return (htree, boundary)
 end
 
 function labelonezero(htree, zero, boundary)

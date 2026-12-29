@@ -55,13 +55,8 @@ function HubbardTree(intadd::InternalAddress)
     return HubbardTree(K)
 end
 
-#"""uses the triod map repeatedly to insert a new sequence into a Hubbard tree in the correct position
-#Question: """
+#uses the triod map repeatedly to insert a new sequence into a Hubbard tree in the correct position
 function addsequence(Htree, Kseq, (A, Bset), newpoint)
-    if newpoint in collect(keys(Htree))
-        print("warning: point already in tree")
-        return Htree
-    end
     B = pop!(Bset)
 
     #println("running triod($A,$B,$newpoint)")
@@ -92,6 +87,11 @@ end
 function extend(H::HubbardTree, new::Sequence)
     Z = criticalpoint(H)
     K = shift(Z)
+
+    if new in keys(H.adj)
+        @warn "$new already in tree"
+        return H
+    end
 
     #the trivial tree has no edges to search
     if isempty(H.adj[Z])
