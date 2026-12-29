@@ -115,7 +115,7 @@ function OrientedHubbardTree(AIA::AngledInternalAddress)
     H = HubbardTree(InternalAddress(AIA.addr))
 
     #Find the boundary between the '0' region and the '1' region as the path between the beta fixed point and its preimage
-    (H, boundary) = addboundary(H)
+    (H, boundary) = addboundary!(H)
 
     #Filter the angles for those describing the characteristic points
     charangles = filter(x -> denominator(x) != 2, AIA.angles)
@@ -231,14 +231,14 @@ function orientpreimages(H, P, target)
     return keyvaluepairs
 end
 
-function addboundary(htree::HubbardTree)
+function addboundary!(htree::HubbardTree)
     beta = Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(2)], 0)
     mbeta = Sequence{KneadingSymbol{2}}(KneadingSymbol{2}[KneadingSymbol{2}(1), KneadingSymbol{2}(2)], 1)
 
     points = [beta, mbeta]
     for point in points
         if !(point in keys(htree.adj))
-            htree = extend(htree, point)
+            extend!(htree, point)
         end
     end
 

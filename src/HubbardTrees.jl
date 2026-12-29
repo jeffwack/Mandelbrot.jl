@@ -43,7 +43,7 @@ function HubbardTree(K::KneadingSequence)
     for point in markedpoints[3:end]
         if !(point in keys(H))
             #println("adding $point")
-            H = addsequence(H, K, (starK, deepcopy(H[starK])), point)
+            addsequence!(H, K, (starK, deepcopy(H[starK])), point)
             #println("result is $H")
         end
     end
@@ -56,35 +56,35 @@ function HubbardTree(intadd::InternalAddress)
 end
 
 #uses the triod map repeatedly to insert a new sequence into a Hubbard tree in the correct position
-function addsequence(Htree, Kseq, (A, Bset), newpoint)
+function addsequence!(Htree, Kseq, (A, Bset), newpoint)
     B = pop!(Bset)
 
     #println("running triod($A,$B,$newpoint)")
     (result, point) = iteratetriod(Kseq, (A, B, newpoint))
     #println("$result, $point")
     if result == "branched"
-        return addto(addbetween(Htree, A, B, point), point, newpoint)
+        return addto!(addbetween!(Htree, A, B, point), point, newpoint)
     elseif result == "flat" && point == newpoint
-        return addbetween(Htree, A, B, newpoint)
+        return addbetween!(Htree, A, B, newpoint)
     else #then result is flat and the middle is A or B
         if length(collect(Htree[point])) == 1 #then point is a leaf
             #println("LEAF")
-            return addto(Htree, point, newpoint)
+            return addto!(Htree, point, newpoint)
         elseif point == B #if B is middle then B points down the right path
-            forwardneighbors = delete!(deepcopy(Htree[B]), A)
+            forwardneighbors = delete!(copy(Htree[B]), A)
             #println("STEP")
-            return addsequence(Htree, Kseq, (B, forwardneighbors), newpoint)
+            return addsequence!(Htree, Kseq, (B, forwardneighbors), newpoint)
         elseif isempty(Bset)
             #println("ATTATCH")
-            return addto(Htree, point, newpoint)
+            return addto!(Htree, point, newpoint)
         else #then we need to try a new path
             #println("ROTATE")
-            return addsequence(Htree, Kseq, (A, Bset), newpoint)
+            return addsequence!(Htree, Kseq, (A, Bset), newpoint)
         end
     end
 end
 
-function extend(H::HubbardTree, new::Sequence)
+function extend!(H::HubbardTree, new::Sequence)
     Z = criticalpoint(H)
     K = shift(Z)
 
@@ -95,10 +95,12 @@ function extend(H::HubbardTree, new::Sequence)
 
     #the trivial tree has no edges to search
     if isempty(H.adj[Z])
-        return HubbardTree(addto(H.adj, Z, new), Z)
+        addto!(H.adj, Z, new)
+    else
+        addsequence!(H.adj, K, (Z, copy(H.adj[Z])), new)
     end
 
-    return HubbardTree(addsequence(H.adj, K, (Z, deepcopy(H.adj[Z])), new), Z)
+    return H
 end
 
 function iteratetriod(K::Sequence, triod::Tuple{Sequence, Sequence, Sequence})

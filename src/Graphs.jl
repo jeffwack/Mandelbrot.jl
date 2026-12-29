@@ -43,15 +43,13 @@ function component(graph::Dict, start)
     return Pair(start, C)
 end
 
-function addto(graph, node, new)
-    G = deepcopy(graph)
+function addto!(G, node, new)
     push!(G[node], new)
     push!(G, Pair(new, Set([node])))
     return G
 end
 
-function addbetween(graph, A, B, new)
-    G = deepcopy(graph)
+function addbetween!(G, A, B, new)
     if !(B in G[A])
         error("A and B are not adjacent")
     end
