@@ -148,6 +148,7 @@ end
 
 #Lemma 11.14 TreesBook page 146
 function AngledInternalAddress(theta)
+    theta = mod(theta, 1)
     intadd = InternalAddress(KneadingSequence(theta))
     denoms = denominators(intadd)
     angles = Rational[]
@@ -253,5 +254,6 @@ numembeddings(addr::Vector{Int}) = numembeddings(InternalAddress(addr))
 numembeddings(theta::Rational) = numembeddings(InternalAddress(theta))
 
 function period(theta)
+    theta = mod(theta, 1)
     return orbit(double, theta).period
 end

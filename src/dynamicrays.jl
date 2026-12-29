@@ -21,7 +21,7 @@ function goestoidx(seq::Sequence)
 end
 
 function standardrays(theta::Rational, c::Complex, R::Real, res::Int)
-    orb = orbit(double,theta)
+    orb = orbit(double, mod(theta, 1))
     radii = collect(LinRange(R, sqrt(R), res))
     rays = Dict([Pair(phi, exp(2im * pi * phi) .* radii) for phi in orb.items])
     return ExternalRays(orb, rays, c)
@@ -49,7 +49,7 @@ end
 
 
 function dynamicrays(c::Complex, angle::BinaryExpansion, R::Real, res::Int, depth::Int)
-    orb = orbit(shift,angle)
+    orb = orbit(shift, angle)
     radii = collect(LinRange(R, sqrt(R), res))
 
     #similar to standard spider but is outer

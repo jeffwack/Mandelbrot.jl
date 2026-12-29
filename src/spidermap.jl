@@ -11,6 +11,7 @@ function Base.show(io::IO, S::Spider)
 end
 
 function standardspider(theta)
+    theta = mod(theta, 1)
     orb = orbit(double, theta)
     K = thetaitinerary(theta, orb, 2) #the kneading sequence is calculated like so to avoid recalculating the orbit of theta
     legs = standardlegs(orb)

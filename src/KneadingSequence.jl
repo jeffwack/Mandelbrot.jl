@@ -50,12 +50,13 @@ const KneadingSequence{N} = Sequence{KneadingSymbol{N}}
 KneadingSequence(angle) = KneadingSequence{2}(angle)
 
 function KneadingSequence{N}(angle) where {N}
-    orb = orbit(x -> N * x % 1, angle)
+    angle = mod(angle, 1)
+    orb = orbit(x -> mod(N * x, 1), angle)
     return thetaitinerary(angle, orb, N)
 end
 
 function double(x)
-    return x * 2 % 1
+    return mod(x * 2, 1)
 end
 
 
@@ -135,7 +136,7 @@ julia> Rational(BinaryExpansion(1//6))
 const BinaryExpansion = Sequence{Digit{2}}
 
 function Sequence{Digit{N}}(theta::Rational) where {N}
-    orb = orbit(x -> N * x % 1, theta % 1)
+    orb = orbit(x -> mod(N * x, 1), mod(theta, 1))
     itinerary = Digit{N}[]
 
     for theta in orb.items
@@ -171,7 +172,7 @@ function Base.Rational(digits::Sequence{Digit{N}}) where {N}
     end
 
     #this fix is for mapping 1 to 0
-    theta = theta % 1
+    theta = mod(theta, 1)
 
     if numerator(theta) <= typemax(Int) && denominator(theta) <= typemax(Int)
         return Rational{Int}(theta)
