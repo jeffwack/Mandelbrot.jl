@@ -16,24 +16,10 @@ function ==(x::Leaf, y::Leaf)
     return x.a == y.a && x.b == y.b
 end
 
-function image(leaf::Leaf)
-    c = (leaf.a * 2) % 1
-    d = (leaf.b * 2) % 1
+function double(leaf::Leaf)
+    c = mod(leaf.a * 2, 1)
+    d = mod(leaf.b * 2, 1)
     return Leaf(c, d)
-end
-
-function orbit(leaf::Leaf)
-    items = Leaf[]
-
-    while isempty(findall(x -> x == leaf, items))
-        push!(items, leaf)
-        leaf = image(leaf)
-    end
-
-    preperiod = findall(x -> x == leaf, items)[1] - 1
-
-    return Sequence{Leaf}(items, preperiod)
-
 end
 
 function pre_images(leaf::Leaf, α)
@@ -93,8 +79,8 @@ function linked(X::Leaf, Y::Leaf)
     end
 end
 
-function conjugate(angle::Rational)
-    orb = orbit(angle)
+function companion(angle::Rational)
+    orb = orbit(double, angle)
     n = orb.period
 
     halfa = angle / 2
@@ -128,13 +114,9 @@ function conjugate(angle::Rational)
 end
 
 function leaflength(theta::Rational)
-    return abs(theta - conjugate(theta))
+    return abs(theta - companion(theta))
 end
 
 function minorleaf(theta::Rational)
-    return Leaf(theta, conjugate(theta))
-end
-
-function critical_leaf(theta)
-    return Leaf(theta / (2 // 1), ((theta + 1 // 1) / (2 // 1)) % (1 // 1))
+    return Leaf(theta, companion(theta))
 end
