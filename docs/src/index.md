@@ -3,46 +3,24 @@
 ## Package Features
 ```mermaid
 flowchart TD
-    RA["Rational angle"]
-    AIA["Angled internal address"]
-    IA["Internal address"]
-    KS["Kneading sequence"]
-    CHT["Combinatorial Hubbard tree"]
-    OHT["Oriented Hubbard tree"]
-    OP["Orbit portrait<br/>(angles of every vertex)"]
-    CA["Companion angles<br/>(minor leaf)"]
-    SS["Standard spider"]
-    CP["Center parameter"]
-    ER["Dynamic rays"]
-    LP["Ray landing points"]
-    EVHT["Embedded vertex Hubbard tree"]
-    EHT["Embedded Hubbard tree"]
+    RA["Rational"]
+    AIA["AngledInternalAddress"]
+    IA["InternalAddress"]
+    KS["KneadingSequence"]
+    CHT["HubbardTree"]
+    OHT["OrientedHubbardTree"]
+    CP["parameter"]
 
-    RA -- AngledInternalAddress --> AIA
-    RA -- InternalAddress --> IA
-    RA -- KneadingSequence --> KS
-    AIA -- "drop the angles" --> IA
-    IA -- KneadingSequence --> KS
-    KS -- InternalAddress --> IA
-    KS -- HubbardTree --> CHT
+    RA --> AIA
+    RA --> IA
+    RA --> KS
+    AIA --> IA
+    IA --> KS
+    KS --> IA
+    KS --> CHT
     CHT --> OHT
-    AIA -- OrientedHubbardTree --> OHT
-    OHT -- allanglesof --> OP
-    OHT -- criticalanglesof --> CA
-    CA -- Rational --> RA
-    RA -- standardspider --> SS
-    SS -- parameter --> CP
-    OP -- dynamicrays --> ER
-    CP -- dynamicrays --> ER
-    ER --> LP
-    LP --> EVHT
-    CP -- "critical orbit" --> EVHT
-    OHT --> EVHT
-    EVHT -- "refinetree!" --> EHT
-
-    CP ==> JS(["Julia set"])
-    ER ==> ERout(["External rays"])
-    EHT ==> HTout(["Hubbard tree"])
+    AIA --> OHT
+    RA -- spider --> CP
 ```
 
 ## Related Work
